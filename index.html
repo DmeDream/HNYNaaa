@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>✉ New Year 2027 - For Poy</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pixel English + Super Readable Cute Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mali:wght@500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sdv-wood-dark: #3d2112;
+            --sdv-wood-mid: #7a441f;
+            --sdv-bevel-gold: #c98a3b;
+            --sdv-bevel-light: #e6b86a;
+            --sdv-parchment: #f6e7c8;
+            --sdv-parchment-deep: #edd3a3;
+            --sdv-ink: #3b2314;
+            --sdv-ink-soft: #6e4526;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            background: #141633;
+            color: var(--sdv-ink);
+            font-family: 'Mali', 'Itim', sans-serif;
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .font-vt {
+            font-family: 'VT323', monospace;
+        }
+
+        .font-thai-body {
+            font-family: 'Mali', 'Itim', sans-serif;
+        }
+
+        /* 1. Strictly Full-Screen Fixed Background Canvas (Never pushes flex layout) */
+        #sceneCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            z-index: 0;
+            pointer-events: none;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        /* 2. Fixed Top-Right Audio Toggle (No Overlap) */
+        #audioToggleBtn {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 50;
+        }
+
+        /* 3. Centered Main UI Wrapper */
+        .app-shell {
+            position: relative;
+            z-index: 10;
+            min-height: 100dvh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 64px 16px 32px;
+            box-sizing: border-box;
+        }
+
+        /* 4. Wider ("Fatter") Centered Letter Container */
+        .letter-wrapper {
+            width: min(92vw, 460px);
+            margin: 0 auto;
+            box-sizing: border-box;
+            transform-origin: center bottom;
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+        }
+
+        .letter-wrapper.letter-minimized {
+            opacity: 0;
+            transform: translateY(140px) scale(0.22);
+            pointer-events: none;
+        }
+
+        /* Floating Compact Dock when Letter is Minimized */
+        #minimizedDock {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            z-index: 40;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+            width: min(92vw, 340px);
+        }
+
+        #minimizedDock.dock-visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Interactive Canvas when in Firework View Mode */
+        #sceneCanvas.canvas-interactive {
+            pointer-events: auto;
+            cursor: crosshair;
+        }
+
+        /* 3. Centered Main UI Wrapper */
+        .app-shell {
+            position: relative;
+            z-index: 10;
+            min-height: 100dvh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 64px 16px 32px;
+            box-sizing: border-box;
+        }
+
+        /* 4. Wider ("Fatter") Centered Letter Container */
+        .letter-wrapper {
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        /* Classic Stardew Valley Wooden Parchment Panel */
+        .sdv-panel {
+            width: 100%;
+            max-height: calc(100dvh - 96px);
+            overflow-y: auto;
+            padding: 24px 20px;
+            background:
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(181, 134, 72, 0.045) 0px,
+                    rgba(181, 134, 72, 0.045) 2px,
+                    transparent 2px,
+                    transparent 6px
+                ),
+                linear-gradient(180deg, var(--sdv-parchment) 0%, var(--sdv-parchment-deep) 100%);
+            border: 4px solid var(--sdv-wood-dark);
+            box-shadow:
+                inset 0 0 0 3px var(--sdv-bevel-gold),
+                inset 0 0 0 6px var(--sdv-bevel-light),
+                inset 0 0 0 8px var(--sdv-wood-mid),
+                0 12px 0 rgba(22, 12, 6, 0.55),
+                0 18px 36px rgba(0, 0, 0, 0.48);
+            position: relative;
+            scrollbar-width: thin;
+            scrollbar-color: #a86b32 #edd3a3;
+        }
+
+        /* Pixel Corner Studs */
+        .sdv-corner {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #e6b86a;
+            border: 2px solid #3d2112;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .sdv-corner.tl { top: 2px; left: 2px; }
+        .sdv-corner.tr { top: 2px; right: 2px; }
+        .sdv-corner.bl { bottom: 2px; left: 2px; }
+        .sdv-corner.br { bottom: 2px; right: 2px; }
+
+        /* Stardew Wooden Header/Label */
+        .sdv-wood-badge {
+            background: linear-gradient(180deg, #9b5a2e 0%, #6d3b1b 100%);
+            border: 3px solid #3d2112;
+            box-shadow:
+                inset 0 2px 0 #c98a3b,
+                inset 0 -2px 0 #4a2511,
+                0 4px 0 rgba(20, 10, 5, 0.45);
+            color: #fff3d6;
+            text-shadow: 2px 2px 0 #2e160a;
+        }
+
+        /* Chunky Retro 3D Pixel Buttons */
+        .sdv-btn {
+            position: relative;
+            font-family: 'Mali', 'Itim', sans-serif;
+            font-weight: 700;
+            border: 3px solid #3d2112;
+            box-shadow:
+                inset 0 3px 0 rgba(255, 255, 255, 0.45),
+                inset 0 -3px 0 rgba(61, 33, 18, 0.25),
+                0 4px 0 #3d2112;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+            cursor: pointer;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sdv-btn:hover {
+            filter: brightness(1.06);
+        }
+
+        .sdv-btn:active {
+            transform: translateY(3px);
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, 0.25),
+                0 1px 0 #3d2112;
+        }
+
+        .sdv-btn-gold {
+            background: linear-gradient(180deg, #ffd97d 0%, #e6a84c 100%);
+            color: #3d2112;
+        }
+
+        .sdv-btn-pink {
+            background: linear-gradient(180deg, #ff9bb3 0%, #e86885 100%);
+            color: #fffaf0;
+            text-shadow: 1px 1px 0 #702338;
+        }
+
+        .sdv-btn-cream {
+            background: linear-gradient(180deg, #f9eed4 0%, #e0c796 100%);
+            color: #3d2112;
+        }
+
+        .sdv-btn-wood {
+            background: linear-gradient(180deg, #a86434 0%, #7d4520 100%);
+            color: #fff5e1;
+            text-shadow: 1px 1px 0 #3d2112;
+        }
+
+        /* Letter Message Well */
+        .letter-well {
+            background: rgba(255, 251, 241, 0.78);
+            border: 2px solid #c99a5b;
+            box-shadow: inset 0 2px 0 rgba(138, 86, 40, 0.12);
+            word-break: normal;
+            overflow-wrap: break-word;
+            line-height: 1.75;
+        }
+
+        /* Buff Mini-Badges */
+        .sdv-buff {
+            background: rgba(255, 249, 235, 0.85);
+            border: 2px solid #8a5628;
+            box-shadow: inset 0 0 0 1px #e6c68a, 0 2px 0 rgba(61, 33, 18, 0.18);
+        }
+
+        /* Animations */
+        @keyframes pixelFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
+        }
+        .float-slow {
+            animation: pixelFloat 2.8s steps(6, end) infinite;
+        }
+
+        @keyframes bounceArrow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(5px); }
+        }
+        .arrow-bounce {
+            animation: bounceArrow 0.9s steps(2, end) infinite;
+        }
+
+        @keyframes pixelBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.22); }
+        }
+        .heart-beat {
+            display: inline-block;
+            animation: pixelBeat 1s steps(2, end) infinite;
+        }
+
+        .floating-pixel-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            animation: heartRise 2s ease-out forwards;
+        }
+
+        @keyframes heartRise {
+            0% { opacity: 1; transform: translateY(0) scale(0.95); }
+            100% { opacity: 0; transform: translateY(-165px) scale(1.3); }
+        }
+
+        /* Stage Visibility */
+        .stage {
+            transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+        .stage-hidden {
+            display: none !important;
+        }
+
+        /* Toast Notification */
+        @keyframes toastSlideUp {
+            0% { opacity: 0; transform: translate(-50%, 18px); }
+            12% { opacity: 1; transform: translate(-50%, 0); }
+            88% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, 14px); }
+        }
+        .toast-show {
+            animation: toastSlideUp 3.2s ease forwards;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Full-Screen Fixed Pixel-Art Winter Night Canvas -->
+    <canvas id="sceneCanvas"></canvas>
+
+    <!-- Fixed Top-Right Cozy 8-bit Audio Toggle -->
+    <button id="audioToggleBtn" type="button" aria-label="Toggle cozy 8-bit music and sound"
+        class="sdv-btn sdv-btn-wood px-3 py-2 gap-1.5 text-xs">
+        <span id="audioIcon">🔇</span>
+        <span class="font-pixel text-[9px]" id="audioLabel">SFX OFF</span>
+    </button>
+
+    <!-- Centered Main App Shell -->
+    <div class="app-shell">
+
+        <!-- ===================================================
+             STAGE 1: CLOSED PLUMP PIXEL ENVELOPE
+             =================================================== -->
+        <section id="envelopeStage" class="stage w-full max-w-sm flex flex-col items-center text-center">
+            <!-- Notification Pill -->
+            <div class="sdv-wood-badge px-4 py-2 mb-5 flex items-center gap-2">
+                <span class="text-amber-300 text-sm">✉</span>
+                <span class="font-pixel text-[10px] sm:text-[11px] tracking-wide">To: Poy</span>
+            </div>
+
+            <!-- Plump Sealed Pixel Envelope SVG -->
+            <div id="envelopeTrigger" role="button" tabindex="0" aria-label="Open sealed New Year letter"
+                class="float-slow cursor-pointer select-none mb-4 focus:outline-none">
+                <svg width="248" height="176" viewBox="0 0 62 44" shape-rendering="crispEdges"
+                    class="w-[230px] sm:w-[270px] h-auto drop-shadow-[0_12px_0_rgba(18,12,26,0.55)]">
+                    <!-- Outer dark pixel border -->
+                    <rect x="2" y="2" width="58" height="40" fill="#3d2112"/>
+                    <!-- Envelope base parchment -->
+                    <rect x="4" y="4" width="54" height="36" fill="#f6e7c8"/>
+                    <!-- Inner shading -->
+                    <rect x="4" y="37" width="54" height="3" fill="#d9b984"/>
+                    <rect x="4" y="4" width="3" height="33" fill="#edd3a3"/>
+                    <rect x="55" y="4" width="3" height="33" fill="#edd3a3"/>
+
+                    <!-- Fold lines -->
+                    <path d="M4 39 L23 22 M58 39 L39 22" stroke="#c99a5b" stroke-width="2"/>
+
+                    <!-- Top Flap fill -->
+                    <polygon points="4,4 58,4 31,26" fill="#edd3a3"/>
+                    <path d="M4 5 L31 25 L58 5" fill="none" stroke="#3d2112" stroke-width="2"/>
+                    <path d="M6 4 L56 4" stroke="#fff6e0" stroke-width="1"/>
+
+                    <!-- Holly leaves top-left -->
+                    <rect x="7" y="6" width="3" height="2" fill="#4f8f4f"/>
+                    <rect x="9" y="5" width="3" height="2" fill="#386e38"/>
+                    <rect x="6" y="8" width="2" height="2" fill="#386e38"/>
+                    <rect x="8" y="7" width="2" height="2" fill="#d93b54"/>
+
+                    <!-- Sparkle top-right -->
+                    <rect x="52" y="6" width="1" height="5" fill="#ffd97d"/>
+                    <rect x="50" y="8" width="5" height="1" fill="#ffd97d"/>
+                    <rect x="48" y="5" width="1" height="1" fill="#ffffff"/>
+
+                    <!-- Red Heart Wax Seal -->
+                    <rect x="24" y="17" width="14" height="12" fill="#591221"/>
+                    <rect x="26" y="15" width="10" height="16" fill="#591221"/>
+                    <rect x="25" y="17" width="12" height="12" fill="#c42b47"/>
+                    <rect x="27" y="16" width="8" height="14" fill="#c42b47"/>
+                    <rect x="26" y="17" width="3" height="2" fill="#ff7a92"/>
+                    <!-- Mini Cream Heart inside seal -->
+                    <rect x="28" y="20" width="2" height="2" fill="#fff3e0"/>
+                    <rect x="32" y="20" width="2" height="2" fill="#fff3e0"/>
+                    <rect x="28" y="22" width="6" height="2" fill="#fff3e0"/>
+                    <rect x="29" y="24" width="4" height="1" fill="#fff3e0"/>
+                    <rect x="30" y="25" width="2" height="1" fill="#fff3e0"/>
+                </svg>
+            </div>
+
+            <!-- Bouncing Pixel Down Arrow -->
+            <div class="arrow-bounce text-amber-300 font-pixel text-xs mb-2 drop-shadow-[0_2px_0_#2b1a10]">
+                ▼
+            </div>
+
+            <!-- Open Letter Button -->
+            <button id="openLetterBtn" type="button"
+                class="sdv-btn sdv-btn-gold px-6 py-3 gap-2">
+                <span class="font-thai-body text-sm sm:text-base">แตะเพื่อเปิดจดหมาย</span>
+            </button>
+
+            <p class="mt-3 text-amber-100/85 text-xs drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
+                ✦ มีจดหมายปีใหม่ 2027 ส่งมาจากดรีม ✦
+            </p>
+        </section>
+
+        <!-- ===================================================
+             STAGE 2: OPENED WIDE ("FATTER") STARDEW LETTER
+             =================================================== -->
+        <main id="letterStage" class="stage stage-hidden letter-wrapper">
+            <div class="sdv-panel">
+                <!-- Pixel Corner Accents -->
+                <span class="sdv-corner tl"></span>
+                <span class="sdv-corner tr"></span>
+                <span class="sdv-corner bl"></span>
+                <span class="sdv-corner br"></span>
+
+                <!-- Header -->
+                <div class="flex flex-col items-center text-center mb-4 relative">
+                    <button id="minimizeTopBtn" type="button" aria-label="ย่อจดหมาย"
+                        class="sdv-btn sdv-btn-cream px-2.5 py-1 text-[11px] absolute right-0 top-0">
+                        ย่อจดหมาย
+                    </button>
+                    <div class="sdv-wood-badge px-3 py-1 mb-2.5 text-xs font-vt tracking-wider mt-6 sm:mt-0">
+                        ★ Winter 28 → New Year 2027 ★
+                    </div>
+                    <h1 class="font-pixel text-[13px] sm:text-[15px] text-[#3d2112] leading-relaxed tracking-wide">
+                        <span class="text-[#d98a1c]">✦</span> HAPPY NEW YEAR 2027 <span class="text-[#d98a1c]">✦</span>
+                    </h1>
+                </div>
+
+                <!-- Subheading -->
+                <div class="flex items-center justify-center sm:justify-start gap-2 mb-3 pb-2 border-b-2 border-dashed border-[#c99a5b]">
+                    <span class="font-thai-body font-bold text-[#7a2e2e] text-[16px] sm:text-[17px]">
+                        To: Poy (ปอยคนเก่ง) ❤️
+                    </span>
+                </div>
+
+                <!-- Exact Message Body (Natural Horizontal Wrapping) -->
+                <div class="letter-well p-4 text-[#3b2314] text-[15px] sm:text-[16px] font-medium mb-4">
+                    <p class="font-bold text-[#7a441f] mb-2">Happy new year nakub poy </p>
+                    <p class="m-0 mb-3">ขอให้เป็นปีที่ดีน้าา ไม่เจ็บไม่ป่วยสุขภาพดี ไปเวิร์คก็เจอแต่คนดีๆสังคมดีๆ อยากทำงานก็ได้ทำ อยากเรียนโทก็ได้เรียน ดรีมจะเป็นกำลังใจให้ปอยเสมอเลย ดรีมจะอยู่ในทุกช่วงเวลาที่สำคัญทั้งดีไม่ดีของปอยเลย ruk poyjiko na always support nakub 🙂‍↕️🙂‍↕️</p>
+                    <p class="text-right font-bold text-[#7a2e2e] m-0">จาก... ดรีม ❤️</p>
+                </div>
+
+                <!-- Stardew-Style "Year 2027 Buffs" Tooltip Box -->
+                <div class="mb-4 sdv-buff p-3 rounded">
+                    <div class="font-pixel text-[9px] text-[#6e4526] mb-2 uppercase tracking-wider text-center sm:text-left">
+                        [ Year 2027 Buffs ]
+                    </div>
+                    <div class="grid grid-cols-1 gap-1.5 text-[13px] sm:text-[14px] font-bold text-[#4a2b18]">
+                        <div>❤️ +99 สุขภาพแข็งแรง ไม่เจ็บไม่ป่วย</div>
+                        <div>🍀 +99 เจอแต่คนดีๆ สังคมดีๆ ที่เวิร์ค</div>
+                        <div>✨ +99 งานก็ปัง เรียนโทก็ได้สมใจ</div>
+                        <div>♾️ ∞ กำลังใจจากดรีมเสมอ</div>
+                    </div>
+                </div>
+
+                <!-- Interactive Action Buttons (Neat Flex-Wrap Row) -->
+                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    <button id="fireworkBtn" type="button"
+                        class="sdv-btn sdv-btn-gold flex-1 min-w-[110px] py-2.5 px-3 text-xs sm:text-sm gap-1">
+                        <span>🎆 จุดพลุ</span>
+                    </button>
+                    <button id="hugBtn" type="button"
+                        class="sdv-btn sdv-btn-pink flex-1 min-w-[110px] py-2.5 px-3 text-xs sm:text-sm gap-1">
+                        <span>🫂 ขอกอดหน่อย</span>
+                    </button>
+                    <button id="closeBtn" type="button"
+                        class="sdv-btn sdv-btn-cream flex-1 min-w-[96px] py-2.5 px-3 text-xs sm:text-sm gap-1">
+                        <span>✉️ พับเก็บ</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Compact Floating Dock (Shown when Letter is Minimized for Fireworks) -->
+    <div id="minimizedDock" class="sdv-panel !p-2.5 !overflow-visible !max-h-none">
+        <div class="flex flex-col items-center gap-1.5">
+            <div class="text-[11px] font-bold text-[#6e4526]">
+                ✨ แตะที่ท้องฟ้าเพื่อจุดพลุเพิ่มได้นะ ✨
+            </div>
+            <div class="flex items-center justify-center gap-2 w-full">
+                <button id="dockFireworkBtn" type="button"
+                    class="sdv-btn sdv-btn-gold flex-1 py-2 px-3 text-xs sm:text-sm gap-1">
+                    🎆 จุดพลุอีก!
+                </button>
+                <button id="dockRestoreBtn" type="button"
+                    class="sdv-btn sdv-btn-cream flex-1 py-2 px-3 text-xs sm:text-sm gap-1">
+                    💌 เปิดจดหมาย
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stardew-Style Bottom Toast Notification -->
+    <div id="hugToast"
+        class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 sdv-panel !w-auto !max-w-[92vw] !p-3 !overflow-visible text-center">
+        <div class="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-[#3d2112]">
+            <span>ได้รับบัฟ: กอดอุ่นๆ จากดรีม +100% 🫂❤️</span>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. COZY 8-BIT WEB AUDIO ENGINE (SFX + MUSIC BOX CHIMES)
+           ========================================================= */
+        let audioCtx = null;
+        let audioEnabled = false;
+        let bgmTimer = null;
+        let bgmStep = 0;
+
+        const bgmNotes = [
+            523.25, 659.25, 783.99, 659.25,
+            440.00, 523.25, 659.25, 523.25,
+            392.00, 493.88, 587.33, 659.25,
+            523.25, 392.00, 523.25, 0
+        ];
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return false;
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return true;
+        }
+
+        function playTone(freq, duration = 0.25, type = 'triangle', vol = 0.06, slideTo = null) {
+            if (!audioEnabled || !audioCtx) return;
+            try {
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (slideTo) {
+                    osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+                }
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (e) {}
+        }
+
+        function playOpenLetterSFX() {
+            if (!ensureAudio() || !audioEnabled) return;
+            playTone(523.25, 0.14, 'triangle', 0.07);
+            setTimeout(() => playTone(659.25, 0.16, 'triangle', 0.07), 80);
+            setTimeout(() => playTone(783.99, 0.28, 'sine', 0.08), 160);
+        }
+
+        function playPopSFX() {
+            if (!audioEnabled) return;
+            playTone(280 + Math.random() * 140, 0.12, 'square', 0.035, 90);
+        }
+
+        function playHugSFX() {
+            if (!audioEnabled) return;
+            playTone(587.33, 0.12, 'sine', 0.07);
+            setTimeout(() => playTone(880, 0.25, 'sine', 0.07), 90);
+        }
+
+        function startBgm() {
+            stopBgm();
+            bgmTimer = setInterval(() => {
+                if (!audioEnabled) return;
+                const n = bgmNotes[bgmStep];
+                if (n > 0) playTone(n, 0.48, 'sine', 0.032);
+                bgmStep = (bgmStep + 1) % bgmNotes.length;
+            }, 620);
+        }
+
+        function stopBgm() {
+            if (bgmTimer) {
+                clearInterval(bgmTimer);
+                bgmTimer = null;
+            }
+        }
+
+        function toggleAudio() {
+            ensureAudio();
+            audioEnabled = !audioEnabled;
+            const icon = document.getElementById('audioIcon');
+            const label = document.getElementById('audioLabel');
+            if (audioEnabled) {
+                icon.textContent = '🎵';
+                label.textContent = 'SFX ON';
+                playTone(659.25, 0.15, 'triangle', 0.06);
+                startBgm();
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = 'SFX OFF';
+                stopBgm();
+            }
+        }
+
+        /* =========================================================
+           2. PIXEL-ART WINTER NIGHT CANVAS (STARDEW VIBE)
+           ========================================================= */
+        const canvas = document.getElementById('sceneCanvas');
+        const ctx = canvas.getContext('2d');
+        const P = 4;
+
+        let stars = [];
+        let snowflakes = [];
+        let fireworks = [];
+        let timeTick = 0;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initSceneParticles();
+        }
+
+        function initSceneParticles() {
+            const w = canvas.width;
+            const h = canvas.height;
+
+            stars = [];
+            const starCount = Math.floor((w * h) / 14000) + 28;
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.floor(Math.random() * (w / P)) * P,
+                    y: Math.floor(Math.random() * (h * 0.62 / P)) * P,
+                    phase: Math.random() * Math.PI * 2,
+                    big: Math.random() < 0.22
+                });
+            }
+
+            snowflakes = [];
+            const snowCount = w < 640 ? 38 : 65;
+            for (let i = 0; i < snowCount; i++) {
+                snowflakes.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    speed: 0.4 + Math.random() * 0.7,
+                    drift: Math.random() * 0.5 + 0.2,
+                    size: Math.random() < 0.35 ? P : P - 1
+                });
+            }
+        }
+
+        function drawSky() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const bands = ['#141633', '#1c1f48', '#252659', '#322d68', '#423572', '#523e77'];
+            const bandH = Math.ceil((h * 0.8) / bands.length);
+            bands.forEach((col, idx) => {
+                ctx.fillStyle = col;
+                ctx.fillRect(0, idx * bandH, w, bandH + 2);
+            });
+            ctx.fillStyle = '#523e77';
+            ctx.fillRect(0, h * 0.78, w, h * 0.22);
+
+            // Pixel Moon
+            const mx = Math.floor(w * 0.12);
+            const my = Math.floor(h * 0.11);
+            ctx.fillStyle = 'rgba(255, 240, 180, 0.12)';
+            ctx.fillRect(mx - 12, my - 12, 44, 44);
+            ctx.fillStyle = '#fff3c4';
+            ctx.fillRect(mx, my + 4, 24, 16);
+            ctx.fillRect(mx + 4, my, 16, 24);
+            ctx.fillStyle = '#e8d292';
+            ctx.fillRect(mx + 14, my + 6, 4, 4);
+            ctx.fillRect(mx + 6, my + 14, 4, 4);
+        }
+
+        function drawStars() {
+            stars.forEach(s => {
+                const alpha = 0.4 + 0.6 * Math.abs(Math.sin(timeTick * 0.03 + s.phase));
+                ctx.fillStyle = `rgba(255, 248, 220, ${alpha.toFixed(2)})`;
+                if (s.big && alpha > 0.75) {
+                    ctx.fillRect(s.x - P, s.y, P * 3, P);
+                    ctx.fillRect(s.x, s.y - P, P, P * 3);
+                } else {
+                    ctx.fillRect(s.x, s.y, P, P);
+                }
+            });
+        }
+
+        function drawPineTree(cx, baseY, scale) {
+            const p = P * scale;
+            ctx.fillStyle = '#141f2e';
+            for (let row = 0; row < 4; row++) {
+                ctx.fillRect(cx - (row + 1) * p, baseY - 12 * p + row * p, (row + 1) * 2 * p, p);
+            }
+            for (let row = 0; row < 5; row++) {
+                ctx.fillRect(cx - (row + 2) * p, baseY - 8 * p + row * p, (row + 2) * 2 * p, p);
+            }
+            for (let row = 0; row < 5; row++) {
+                ctx.fillRect(cx - (row + 3) * p, baseY - 4 * p + row * p, (row + 3) * 2 * p, p);
+            }
+            ctx.fillStyle = '#24150e';
+            ctx.fillRect(cx - p, baseY + p, p * 2, p * 2);
+            ctx.fillStyle = '#c8d6f0';
+            ctx.fillRect(cx - p, baseY - 12 * p, p * 2, p);
+        }
+
+        function drawCozyCabin(x, groundY) {
+            const flicker = 0.16 + 0.04 * Math.sin(timeTick * 0.15);
+            ctx.fillStyle = `rgba(255, 200, 95, ${flicker.toFixed(2)})`;
+            ctx.fillRect(x - 16, groundY - 64, 108, 72);
+
+            // Chimney + drifting smoke
+            ctx.fillStyle = '#3b2c2a';
+            ctx.fillRect(x + 52, groundY - 68, 12, 22);
+            ctx.fillStyle = 'rgba(220, 225, 240, 0.55)';
+            const sOff = Math.floor((timeTick * 0.4) % 24);
+            ctx.fillRect(x + 56, groundY - 76 - sOff, 8, 8);
+            ctx.fillRect(x + 62, groundY - 88 - sOff, 8, 8);
+
+            // Roof
+            ctx.fillStyle = '#47271c';
+            ctx.fillRect(x - 8, groundY - 44, 88, 12);
+            ctx.fillRect(x, groundY - 54, 72, 10);
+            ctx.fillRect(x + 8, groundY - 62, 56, 8);
+            ctx.fillStyle = '#dbe7ff';
+            ctx.fillRect(x - 8, groundY - 46, 88, 4);
+            ctx.fillRect(x + 8, groundY - 64, 56, 4);
+
+            // Walls
+            ctx.fillStyle = '#633821';
+            ctx.fillRect(x, groundY - 32, 72, 32);
+            ctx.fillStyle = '#4c2917';
+            ctx.fillRect(x, groundY - 32, 4, 32);
+            ctx.fillRect(x + 68, groundY - 32, 4, 32);
+
+            // Door
+            ctx.fillStyle = '#3b1f12';
+            ctx.fillRect(x + 12, groundY - 22, 16, 22);
+            ctx.fillStyle = '#ffd97d';
+            ctx.fillRect(x + 24, groundY - 11, 3, 3);
+
+            // Glowing Window
+            ctx.fillStyle = '#ffd66b';
+            ctx.fillRect(x + 38, groundY - 22, 22, 14);
+            ctx.fillStyle = '#fff5c2';
+            ctx.fillRect(x + 40, groundY - 20, 8, 4);
+            ctx.fillStyle = '#4c2917';
+            ctx.fillRect(x + 48, groundY - 22, 2, 14);
+            ctx.fillRect(x + 38, groundY - 16, 22, 2);
+        }
+
+        function drawLandscape() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const groundY = Math.floor(h - 46);
+
+            // Distant hills
+            ctx.fillStyle = '#24274f';
+            ctx.fillRect(0, groundY - 62, w * 0.35, 62);
+            ctx.fillRect(w * 0.25, groundY - 48, w * 0.3, 48);
+            ctx.fillRect(w * 0.65, groundY - 72, w * 0.4, 72);
+
+            // Pine trees
+            drawPineTree(w * 0.08, groundY - 10, 1.1);
+            drawPineTree(w * 0.16, groundY - 6, 0.85);
+            drawPineTree(w * 0.84, groundY - 10, 1.15);
+            drawPineTree(w * 0.93, groundY - 6, 0.9);
+
+            // Cozy cabin
+            const cabinX = w < 640 ? Math.floor(w * 0.62) : Math.floor(w * 0.68);
+            drawCozyCabin(cabinX, groundY);
+
+            // Lamppost
+            const lampX = w < 640 ? Math.floor(w * 0.14) : Math.floor(w * 0.22);
+            ctx.fillStyle = '#2b1b17';
+            ctx.fillRect(lampX, groundY - 52, 4, 52);
+            ctx.fillRect(lampX - 4, groundY - 56, 12, 6);
+            ctx.fillStyle = 'rgba(255, 220, 120, 0.22)';
+            ctx.fillRect(lampX - 18, groundY - 68, 40, 40);
+            ctx.fillStyle = '#ffe58f';
+            ctx.fillRect(lampX - 2, groundY - 52, 8, 8);
+
+            // Snowy ground
+            ctx.fillStyle = '#c9d7f2';
+            ctx.fillRect(0, groundY, w, 14);
+            ctx.fillStyle = '#9bb0d9';
+            ctx.fillRect(0, groundY + 14, w, h - groundY);
+
+            // Wooden fence
+            ctx.fillStyle = '#4a2b18';
+            ctx.fillRect(0, groundY - 14, w, 4);
+            ctx.fillRect(0, groundY - 6, w, 4);
+            for (let fx = 8; fx < w; fx += 34) {
+                ctx.fillStyle = '#5e3820';
+                ctx.fillRect(fx, groundY - 22, 8, 24);
+                ctx.fillStyle = '#dbe7ff';
+                ctx.fillRect(fx, groundY - 24, 8, 3);
+            }
+        }
+
+        function drawSnow() {
+            ctx.fillStyle = '#f2f7ff';
+            snowflakes.forEach(f => {
+                f.y += f.speed;
+                f.x += Math.sin(timeTick * 0.02 + f.drift) * 0.35;
+                if (f.y > canvas.height) {
+                    f.y = -4;
+                    f.x = Math.random() * canvas.width;
+                }
+                if (f.x > canvas.width) f.x = 0;
+                if (f.x < 0) f.x = canvas.width;
+                ctx.fillRect(Math.floor(f.x / P) * P, Math.floor(f.y / P) * P, f.size, f.size);
+            });
+        }
+
+        // Pixel Fireworks
+        const fwColors = ['#ffd97d', '#ff9bb3', '#9bf6ff', '#caffbf', '#bdb2ff', '#ffffff'];
+
+        function launchFirework(x, y) {
+            playPopSFX();
+            const count = 24;
+            const mainCol = fwColors[Math.floor(Math.random() * fwColors.length)];
+            for (let i = 0; i < count; i++) {
+                const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+                const spd = 1.6 + Math.random() * 2.8;
+                fireworks.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    life: 1,
+                    decay: 0.016 + Math.random() * 0.012,
+                    color: Math.random() < 0.35 ? '#ffffff' : mainCol
+                });
+            }
+        }
+
+        function burstCelebrate() {
+            const w = canvas.width;
+            const h = canvas.height;
+            launchFirework(w * 0.22, h * 0.22);
+            setTimeout(() => launchFirework(w * 0.78, h * 0.20), 200);
+            setTimeout(() => launchFirework(w * 0.50, h * 0.14), 420);
+            setTimeout(() => launchFirework(w * 0.34, h * 0.28), 640);
+            setTimeout(() => launchFirework(w * 0.66, h * 0.26), 860);
+        }
+
+        function drawFireworks() {
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const p = fireworks[i];
+                p.vx *= 0.97;
+                p.vy += 0.045;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= p.decay;
+                if (p.life <= 0) {
+                    fireworks.splice(i, 1);
+                    continue;
+                }
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(Math.floor(p.x / P) * P, Math.floor(p.y / P) * P, P, P);
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function animateLoop() {
+            timeTick++;
+            drawSky();
+            drawStars();
+            drawFireworks();
+            drawLandscape();
+            drawSnow();
+            requestAnimationFrame(animateLoop);
+        }
+
+        /* =========================================================
+           3. UI STAGE TRANSITIONS, HUG HEARTS & TOAST
+           ========================================================= */
+        const envelopeStage = document.getElementById('envelopeStage');
+        const letterStage = document.getElementById('letterStage');
+        const envelopeTrigger = document.getElementById('envelopeTrigger');
+        const openLetterBtn = document.getElementById('openLetterBtn');
+        const fireworkBtn = document.getElementById('fireworkBtn');
+        const hugBtn = document.getElementById('hugBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const minimizeTopBtn = document.getElementById('minimizeTopBtn');
+        const minimizedDock = document.getElementById('minimizedDock');
+        const dockFireworkBtn = document.getElementById('dockFireworkBtn');
+        const dockRestoreBtn = document.getElementById('dockRestoreBtn');
+        const audioToggleBtn = document.getElementById('audioToggleBtn');
+        const hugToast = document.getElementById('hugToast');
+
+        let isMinimized = false;
+
+        function minimizeLetterForFireworks() {
+            isMinimized = true;
+            letterStage.classList.add('letter-minimized');
+            minimizedDock.classList.add('dock-visible');
+            canvas.classList.add('canvas-interactive');
+        }
+
+        function restoreLetter() {
+            isMinimized = false;
+            letterStage.classList.remove('letter-minimized');
+            minimizedDock.classList.remove('dock-visible');
+            canvas.classList.remove('canvas-interactive');
+        }
+
+        function openLetter() {
+            playOpenLetterSFX();
+            envelopeStage.classList.add('stage-hidden');
+            letterStage.classList.remove('stage-hidden');
+            restoreLetter();
+            burstCelebrate();
+        }
+
+        function closeLetter() {
+            restoreLetter();
+            letterStage.classList.add('stage-hidden');
+            envelopeStage.classList.remove('stage-hidden');
+        }
+
+        function spawnPixelHearts() {
+            const rect = hugBtn.getBoundingClientRect();
+            const colors = ['#ff5c8a', '#ff85a2', '#ffb3c6', '#ffd97d'];
+            for (let i = 0; i < 8; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-pixel-heart';
+                const col = colors[i % colors.length];
+                heart.style.left = `${rect.left + rect.width / 2 + (Math.random() - 0.5) * 110}px`;
+                heart.style.top = `${rect.top - 8}px`;
+                heart.style.animationDelay = `${i * 0.06}s`;
+                heart.innerHTML = `<svg width="20" height="18" viewBox="0 0 11 10" shape-rendering="crispEdges">
+                    <rect x="2" y="1" width="2" height="1" fill="${col}"/>
+                    <rect x="7" y="1" width="2" height="1" fill="${col}"/>
+                    <rect x="1" y="2" width="4" height="2" fill="${col}"/>
+                    <rect x="6" y="2" width="4" height="2" fill="${col}"/>
+                    <rect x="1" y="4" width="9" height="2" fill="${col}"/>
+                    <rect x="2" y="6" width="7" height="1" fill="${col}"/>
+                    <rect x="3" y="7" width="5" height="1" fill="${col}"/>
+                    <rect x="4" y="8" width="3" height="1" fill="${col}"/>
+                    <rect x="5" y="9" width="1" height="1" fill="${col}"/>
+                </svg>`;
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 2200);
+            }
+        }
+
+        let toastTimer = null;
+        function triggerHug() {
+            playHugSFX();
+            spawnPixelHearts();
+
+            hugToast.classList.remove('hidden', 'toast-show');
+            void hugToast.offsetWidth;
+            hugToast.classList.add('toast-show');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                hugToast.classList.add('hidden');
+            }, 3300);
+        }
+
+        // Event Listeners
+        envelopeTrigger.addEventListener('click', openLetter);
+        envelopeTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openLetter();
+            }
+        });
+        openLetterBtn.addEventListener('click', openLetter);
+        fireworkBtn.addEventListener('click', () => {
+            minimizeLetterForFireworks();
+            burstCelebrate();
+        });
+        minimizeTopBtn.addEventListener('click', minimizeLetterForFireworks);
+        dockFireworkBtn.addEventListener('click', burstCelebrate);
+        dockRestoreBtn.addEventListener('click', restoreLetter);
+        canvas.addEventListener('click', (e) => {
+            if (!isMinimized) return;
+            const rect = canvas.getBoundingClientRect();
+            launchFirework(e.clientX - rect.left, e.clientY - rect.top);
+        });
+        hugBtn.addEventListener('click', triggerHug);
+        closeBtn.addEventListener('click', closeLetter);
+        audioToggleBtn.addEventListener('click', toggleAudio);
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = function () {
+            resizeCanvas();
+            animateLoop();
+        };
+    </script>
+</body>
+</html>
